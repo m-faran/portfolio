@@ -137,8 +137,8 @@ export const PROJECTS: Project[] = [
         url: "/projects/chundrigar-capital.png",
         label: "Overview",
         caption:
-          "Financial portal dashboard featuring live market data and 3-step digital trade settlement.",
-        alt: "Chundrigar Capital Pakistan Stock Exchange shares platform screenshot",
+          "Hero gateway enabling direct KSE-100 equity access from Web3 wallets after a single CNIC verification.",
+        alt: "Chundrigar Capital hero section displaying Pakistan Stock Exchange crypto-wallet trading portal",
       },
       {
         url: "/projects/chundrigar-markets.png",
@@ -163,10 +163,10 @@ export const PROJECTS: Project[] = [
       },
       {
         url: "/projects/chundrigar-heritage.png",
-        label: "Heritage",
+        label: "Footer",
         caption:
-          "Editorial architectural tribute to Karachi's historic I.I. Chundrigar Road financial district.",
-        alt: "Chundrigar Capital I.I. Chundrigar Road architectural landmark illustration",
+          "Editorial footer pairing Base Sepolia network metadata and Karachi coordinates with an architectural illustration of I.I. Chundrigar Road.",
+        alt: "Chundrigar Capital footer and architectural I.I. Chundrigar Road illustration",
       },
     ],
     link: "https://chundrigar-capital.vercel.app/",
