@@ -7,7 +7,7 @@ export type AuditPrepareAction =
   | "header"
   | "carousel"
   | "carousel-paused"
-  | "spec-09"
+  | "spec-08"
   | "spec-01"
   | "lightbox-spec-01"
   | "contact-validation"
@@ -57,10 +57,10 @@ const AUDIT_FINDINGS: AuditFindingItem[] = [
     location: "app/page.tsx",
     selector: '[data-audit-id="stage-header"]',
     whyItMatters:
-      "At 375px, controls squeezed SPEC-09 · Landing (Hero) to 0px; telemetry dot squished; 200% zoom overflowed header/carousel controls to 636px.",
+      "At 375px, controls squeezed SPEC-08 screen titles to 0px; telemetry dot squished; 200% zoom overflowed header/carousel controls to 636px.",
     fix: "Hidden decorative dots below sm, condensed mobile button label, added shrink-0 on telemetry dot, and enabled header/controls flex-wrap.",
     command: "/impeccable adapt",
-    prepare: "spec-09",
+    prepare: "spec-08",
   },
   {
     id: "A-03",

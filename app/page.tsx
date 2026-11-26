@@ -2103,9 +2103,9 @@ export default function HomePage() {
               document
                 .getElementById("projects-carousel")
                 ?.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else if (action === "spec-09") {
+            } else if (action === "spec-08") {
               setActiveCategory("all");
-              setSelectedWorkbenchId("genie-markets");
+              setSelectedWorkbenchId("kenzoku-web");
               window.setTimeout(() => {
                 workbenchInspectionRef.current?.scrollIntoView({
                   behavior: "smooth",

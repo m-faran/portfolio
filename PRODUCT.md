@@ -25,10 +25,10 @@ Visitors typically review the portfolio on desktop or mobile while vetting candi
 ## Capabilities and Constraints
 
 - **Hero Section:** Preserves the authoritative high-contrast editorial headline ("Full Stack Software Engineer"), ownership statement, differentiated CTA pair ("Let's talk ↓" solid primary CTA and "Explore my work ↓" bordered secondary CTA), and direct platform links (Upwork, GitHub).
-- **Selected Work — Moving Project Carousel + On-Demand Inspection Drawer (`SPEC-01` – `SPEC-09`):**
-  - **Left-to-Right Moving Stream (`#projects-carousel`):** Continuously glides all filtered systems left-to-right (`36s` full loop for 9 cards), provides dedicated **`Left` / `Right`** step controls (plus `ArrowLeft` / `ArrowRight` keyboard navigation) so visitors can steer directly to any missed project, pauses auto-drift on pointer hover, keyboard focus inside the track, or the `Pause Motion` / `Resume Motion` toggle, and renders single `16:10` screenshots on `WEB` cards and 3-up `9:19` phone triptychs on `MOBILE` cards.
+- **Selected Work — Moving Project Carousel + On-Demand Inspection Drawer (`SPEC-01` – `SPEC-08`):**
+  - **Left-to-Right Moving Stream (`#projects-carousel`):** Continuously glides all filtered systems left-to-right (`32s` full loop for 8 cards), provides dedicated **`Left` / `Right`** step controls (plus `ArrowLeft` / `ArrowRight` keyboard navigation) so visitors can steer directly to any missed project, pauses auto-drift on pointer hover, keyboard focus inside the track, or the `Pause Motion` / `Resume Motion` toggle, and renders single `16:10` screenshots on `WEB` cards and 3-up `9:19` phone triptychs on `MOBILE` cards.
   - **Click-to-Inspect Drawer (`#project-inspection-drawer`):** Collapsed by default on page load. Clicking any card mounts the full dossier below the carousel, scrolls smoothly down into view, and provides `← Prev`, `Next →`, header `Close`, and footer `Close Project ↑` controls alongside interactive multi-screen stages, fullscreen lightbox inspection, executive summary, and per-project technology stack badges.
-  - **Shipped Systems (`SPEC-01` – `SPEC-09`):**
+  - **Shipped Systems (`SPEC-01` – `SPEC-08`):**
     - `SPEC-01` StormPKR Mobile Wallet (`TESTING` / Mobile — Digital Rupee Mobile Wallet)
     - `SPEC-02` Chundrigar Capital (`LIVE` / Web — KSE-100 Stock Exchange Platform)
     - `SPEC-03` Roaring Bulls (`LIVE` / Web — Swipe-Based Stock Basket Platform)
@@ -37,7 +37,6 @@ Visitors typically review the portfolio on desktop or mobile while vetting candi
     - `SPEC-06` DevSafar (`LIVE` / Web — Hackathon Discovery & Matchmaking Platform)
     - `SPEC-07` StormPKR Website & KYC Hub (`LIVE` / Web — Landing Portal, CNIC KYC Flow & Support Hub)
     - `SPEC-08` Kenzoku Narrative Portal (`LIVE` / Web — Live Narrative Web Portal)
-    - `SPEC-09` Genie Markets (`LIVE` / Web — Interactive Online Prediction Web Platform)
 - **Direct Inquiry Form:** Formspree-backed project scope and budget intake (`noValidate` client-side handler with field-specific `aria-invalid`, `aria-describedby`, auto-focus on failing field, and tokenized `#form-error` feedback).
 
 ## Brand Commitments
@@ -47,8 +46,8 @@ Visitors typically review the portfolio on desktop or mobile while vetting candi
 
 ## Evidence on Hand
 
-- 9 real projects with multi-screen galleries under `public/projects/` (`stormpkr`, `chundrigar-capital`, `roaring-bulls`, `ludo-elemental`, `kenzoku`, `devsafar`, `stormpkr-web`, `kenzoku-web`, `genie-markets`).
-- Verified deployment URLs (`chundrigar-capital.vercel.app`, `roaring-bulls.vercel.app`, `play.google.com/store/apps/details?id=com.stymite.ludoelemental`, `www.devsafar.app`, `stormpkr.vercel.app`, `kenzoku.codekin.xyz`, `geniemarkets.vercel.app`) and public GitHub repositories (`github.com/m-faran`).
+- 8 real projects with multi-screen galleries under `public/projects/` (`stormpkr`, `chundrigar-capital`, `roaring-bulls`, `ludo-elemental`, `kenzoku`, `devsafar`, `stormpkr-web`, `kenzoku-web`).
+- Verified deployment URLs (`chundrigar-capital.vercel.app`, `roaring-bulls.vercel.app`, `play.google.com/store/apps/details?id=com.stymite.ludoelemental`, `www.devsafar.app`, `stormpkr.vercel.app`, `kenzoku.codekin.xyz`) and public GitHub repositories (`github.com/m-faran`).
 
 ## Product Principles
 
