@@ -29,9 +29,9 @@ Visitors typically review the portfolio on desktop or mobile while vetting candi
   - **Left-to-Right Moving Stream (`#projects-carousel`):** Continuously glides all filtered systems left-to-right (`32s` full loop for 8 cards), provides dedicated **`Left` / `Right`** step controls (plus `ArrowLeft` / `ArrowRight` keyboard navigation) so visitors can steer directly to any missed project, pauses auto-drift on pointer hover, keyboard focus inside the track, or the `Pause Motion` / `Resume Motion` toggle, and renders single `16:10` screenshots on `WEB` cards and 3-up `9:19` phone triptychs on `MOBILE` cards.
   - **Click-to-Inspect Drawer (`#project-inspection-drawer`):** Collapsed by default on page load. Clicking any card mounts the full dossier below the carousel, scrolls smoothly down into view, and provides `← Prev`, `Next →`, header `Close`, and footer `Close Project ↑` controls alongside interactive multi-screen stages, fullscreen lightbox inspection, executive summary, and per-project technology stack badges.
   - **Shipped Systems (`SPEC-01` – `SPEC-08`):**
-    - `SPEC-01` StormPKR Mobile Wallet (`TESTING` / Mobile — Digital Rupee Mobile Wallet)
+    - `SPEC-01` Roaring Bulls (`LIVE` / Web — Swipe-Based Stock Basket Platform)
     - `SPEC-02` Chundrigar Capital (`LIVE` / Web — KSE-100 Stock Exchange Platform)
-    - `SPEC-03` Roaring Bulls (`LIVE` / Web — Swipe-Based Stock Basket Platform)
+    - `SPEC-03` StormPKR Mobile Wallet (`TESTING` / Mobile — Digital Rupee Mobile Wallet)
     - `SPEC-04` Ludo Elemental (`LIVE` / Mobile — Google Play Store Turn-Based Multiplayer Game)
     - `SPEC-05` Kenzoku Mobile App (`TESTING` / Mobile — Passion & Hobbies Friend Discovery App)
     - `SPEC-06` DevSafar (`LIVE` / Web — Hackathon Discovery & Matchmaking Platform)

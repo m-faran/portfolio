@@ -3,7 +3,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { PROJECTS, Project } from "./project-data";
+import {
+  PROJECTS,
+  Project,
+  hasDualThemeGallery,
+  resolveGalleryImageUrl,
+} from "./project-data";
 
 const AuditOverlay =
   process.env.NODE_ENV !== "production"
@@ -42,9 +47,64 @@ interface LightboxState {
   index: number;
 }
 
-function ProjectActionButtons({ project }: { project: Project }) {
+function ProjectActionButtons({
+  project,
+  previewTheme = "light",
+  onTogglePreviewTheme,
+}: {
+  project: Project;
+  previewTheme?: "light" | "dark";
+  onTogglePreviewTheme?: () => void;
+}) {
+  const supportsDualTheme = hasDualThemeGallery(project) && Boolean(onTogglePreviewTheme);
+  const nextPreviewMode = previewTheme === "dark" ? "light" : "dark";
+
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {supportsDualTheme && (
+        <button
+          type="button"
+          onClick={onTogglePreviewTheme}
+          aria-pressed={previewTheme === "dark"}
+          aria-label={`Switch ${project.title} screenshots to ${nextPreviewMode} mode`}
+          title={`Viewing ${previewTheme} screenshots — click for ${nextPreviewMode} mode`}
+          className="inline-flex min-h-[44px] lg:min-h-0 items-center gap-1.5 border border-card-border bg-card-bg px-3 py-2 lg:py-1.5 font-mono text-xs font-medium tracking-wide text-foreground hover:border-card-hover hover:bg-lift rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+        >
+          {previewTheme === "dark" ? (
+            <svg
+              className="h-3.5 w-3.5 text-foreground"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+              />
+            </svg>
+          ) : (
+            <svg
+              className="h-3.5 w-3.5 text-foreground"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" strokeWidth="2" />
+              <path
+                strokeWidth="2"
+                strokeLinecap="round"
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              />
+            </svg>
+          )}
+          <span>{previewTheme === "dark" ? "Dark Shots" : "Light Shots"}</span>
+        </button>
+      )}
+
       {project.githubLinks && project.githubLinks.length > 1 ? (
         project.githubLinks.map((gh, idx) => (
           <a
@@ -157,17 +217,20 @@ function ProjectMediaStage({
   onSelectIndex,
   onOpenLightbox,
   isLcpCandidate = false,
+  previewTheme = "light",
 }: {
   project: Project;
   activeIndex: number;
   onSelectIndex: (idx: number) => void;
   onOpenLightbox: (idx: number) => void;
   isLcpCandidate?: boolean;
+  previewTheme?: "light" | "dark";
 }) {
   const gallery = project.gallery;
   const total = gallery.length;
   const safeIndex = activeIndex % total;
   const current = gallery[safeIndex];
+  const currentImageUrl = resolveGalleryImageUrl(current, previewTheme);
   const isMobile = project.category === "mobile";
 
   const handlePrev = (e: React.MouseEvent) => {
@@ -288,7 +351,7 @@ function ProjectMediaStage({
                     }`}
                   >
                     <Image
-                      src={item.url}
+                      src={resolveGalleryImageUrl(item, previewTheme)}
                       alt={item.alt}
                       width={457}
                       height={914}
@@ -330,7 +393,7 @@ function ProjectMediaStage({
             className="block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground"
           >
             <Image
-              src={current.url}
+              src={currentImageUrl}
               alt={current.alt}
               width={1280}
               height={800}
@@ -390,7 +453,7 @@ function ProjectMediaStage({
                   >
                     <div className="relative h-10 w-16 rounded-xs overflow-hidden border border-card-border bg-background shrink-0">
                       <Image
-                        src={item.url}
+                        src={resolveGalleryImageUrl(item, previewTheme)}
                         alt={item.alt}
                         width={128}
                         height={80}
@@ -470,7 +533,21 @@ export default function HomePage() {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [activeCategory, setActiveCategory] = useState<"all" | "web" | "mobile">("all");
   const [cardImageIndexes, setCardImageIndexes] = useState<Record<string, number>>({});
+  const [projectThemeOverrides, setProjectThemeOverrides] = useState<
+    Record<string, "light" | "dark">
+  >({});
   const [selectedWorkbenchId, setSelectedWorkbenchId] = useState<string | null>(null);
+
+  const getProjectPreviewTheme = (project: Project): "light" | "dark" => {
+    if (!hasDualThemeGallery(project)) return "light";
+    return projectThemeOverrides[project.id] ?? theme;
+  };
+
+  const toggleProjectPreviewTheme = (project: Project) => {
+    if (!hasDualThemeGallery(project)) return;
+    const nextMode = getProjectPreviewTheme(project) === "dark" ? "light" : "dark";
+    setProjectThemeOverrides((prev) => ({ ...prev, [project.id]: nextMode }));
+  };
 
   // Synchronize theme with OS preference and localStorage
   useEffect(() => {
@@ -512,6 +589,7 @@ export default function HomePage() {
   const handleToggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
+    setProjectThemeOverrides({});
     document.documentElement.dataset.theme = nextTheme;
     try {
       localStorage.setItem("theme", nextTheme);
@@ -1172,6 +1250,7 @@ export default function HomePage() {
                 const total = gallery.length;
                 const safeIndex = (cardImageIndexes[proj.id] ?? 0) % total;
                 const currentScreen = gallery[safeIndex];
+                const cardPreviewTheme = getProjectPreviewTheme(proj);
                 const isMobile = proj.category === "mobile";
                 const prevIdx = (safeIndex - 1 + total) % total;
                 const nextIdx = (safeIndex + 1) % total;
@@ -1222,7 +1301,7 @@ export default function HomePage() {
                                 }`}
                               >
                                 <Image
-                                  src={item.url}
+                                  src={resolveGalleryImageUrl(item, cardPreviewTheme)}
                                   alt={isDuplicate ? "" : item.alt}
                                   width={457}
                                   height={914}
@@ -1235,7 +1314,7 @@ export default function HomePage() {
                         </div>
                       ) : (
                         <Image
-                          src={currentScreen.url}
+                          src={resolveGalleryImageUrl(currentScreen, cardPreviewTheme)}
                           alt={isDuplicate ? "" : currentScreen.alt}
                           width={960}
                           height={600}
@@ -1597,7 +1676,13 @@ export default function HomePage() {
                             {workbenchProject.specId} ({workbenchIndex + 1} of{" "}
                             {filteredProjects.length})
                           </span>
-                          <ProjectActionButtons project={workbenchProject} />
+                          <ProjectActionButtons
+                            project={workbenchProject}
+                            previewTheme={getProjectPreviewTheme(workbenchProject)}
+                            onTogglePreviewTheme={() =>
+                              toggleProjectPreviewTheme(workbenchProject)
+                            }
+                          />
                         </div>
 
                         <ProjectMediaStage
@@ -1605,6 +1690,7 @@ export default function HomePage() {
                           activeIndex={cardImageIndexes[workbenchProject.id] ?? 0}
                           onSelectIndex={(idx) => setProjectImageIndex(workbenchProject.id, idx)}
                           onOpenLightbox={(idx) => openLightbox(workbenchProject, idx)}
+                          previewTheme={getProjectPreviewTheme(workbenchProject)}
                           isLcpCandidate
                         />
 
@@ -2009,7 +2095,10 @@ export default function HomePage() {
             className="relative flex-1 my-3 flex items-center justify-center overflow-hidden"
           >
             <Image
-              src={lightbox.project.gallery[lightbox.index].url}
+              src={resolveGalleryImageUrl(
+                lightbox.project.gallery[lightbox.index],
+                getProjectPreviewTheme(lightbox.project)
+              )}
               alt={lightbox.project.gallery[lightbox.index].alt}
               width={1600}
               height={1000}

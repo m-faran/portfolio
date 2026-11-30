@@ -1,5 +1,6 @@
 export interface ProjectGalleryItem {
   url: string;
+  darkUrl?: string;
   label: string;
   caption: string;
   alt: string;
@@ -27,10 +28,137 @@ export interface Project {
   techStack: string[];
 }
 
+export function hasDualThemeGallery(project: Project): boolean {
+  return project.gallery.some((item) => Boolean(item.darkUrl));
+}
+
+export function resolveGalleryImageUrl(
+  item: ProjectGalleryItem,
+  previewTheme: "light" | "dark"
+): string {
+  if (previewTheme === "dark" && item.darkUrl) {
+    return item.darkUrl;
+  }
+  return item.url;
+}
+
 export const PROJECTS: Project[] = [
 {
-    id: "stormpkr",
+    id: "roaring-bulls",
     specId: "SPEC-01",
+    title: "Roaring Bulls",
+    category: "web",
+    categoryLabel: "Web",
+    status: "live",
+    gallery: [
+      {
+        url: "/projects/roaring-bulls-hero.png",
+        darkUrl: "/projects/roaring-bulls-hero-dark.png",
+        label: "Hero",
+        caption:
+          "Editorial landing hero showcasing live Solana equity ticker telemetry and instant swipe-deck basket onboarding.",
+        alt: "Roaring Bulls hero banner reading SWIPE SOLANA STOCKS with trading bull illustration",
+      },
+      {
+        url: "/projects/roaring-bulls-footer.png",
+        darkUrl: "/projects/roaring-bulls-footer-dark.png",
+        label: "Footer",
+        caption:
+          "Closing footer banner pairing product navigation, risk tier directory, and illustrated trading mascot artwork.",
+        alt: "Roaring Bulls footer navigation and illustrated bull trader desk artwork",
+      },
+      {
+        url: "/projects/roaring-bulls-swipe-light.png",
+        darkUrl: "/projects/roaring-bulls-swipe-dark.png",
+        label: "Swipe Deck",
+        caption:
+          "Fixed-budget asset swipe allocation deck showing stock cards, risk tiers, and a live basket cart.",
+        alt: "Roaring Bulls swipe-based equity curation deck and basket calculator",
+      },
+      {
+        url: "/projects/roaring-bulls-tape-light.png",
+        darkUrl: "/projects/roaring-bulls-tape-dark.png",
+        label: "Search The Tape",
+        caption:
+          "Searchable directory of 135+ top equities (TSLA, NVDA, GOOGL) with real-time price quotes and 24h metrics.",
+        alt: "Roaring Bulls live stock tape with real-time market pricing",
+      },
+    ],
+    link: "https://roaring-bulls.vercel.app/",
+    isExternalLink: true,
+    githubUrl: "https://github.com/m-faran/roaring-bulls",
+    summary:
+      "A fast and intuitive web trading application that lets users discover and buy popular stock baskets (like Apple, Tesla, and Nvidia) using a simple swipe-based interface and 1-click checkout.",
+    techStack: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+    ],
+  },
+{
+    id: "chundrigar-capital",
+    specId: "SPEC-02",
+    title: "Chundrigar Capital",
+    category: "web",
+    categoryLabel: "Web",
+    status: "live",
+    gallery: [
+      {
+        url: "/projects/chundrigar-capital-light.png",
+        darkUrl: "/projects/chundrigar-capital-dark.png",
+        label: "Overview",
+        caption:
+          "Hero gateway enabling direct KSE-100 equity access from Web3 wallets after a single CNIC verification.",
+        alt: "Chundrigar Capital hero section displaying Pakistan Stock Exchange crypto-wallet trading portal",
+      },
+      {
+        url: "/projects/chundrigar-markets.png",
+        darkUrl: "/projects/chundrigar-markets-dark.png",
+        label: "KSE-100 Markets",
+        caption:
+          "Full KSE-100 scrip directory with sector filtering, index weights, market capitalization, and live price telemetry.",
+        alt: "Chundrigar Capital KSE-100 index scrip working list and sector filters",
+      },
+      {
+        url: "/projects/chundrigar-trade.png",
+        label: "Trading Terminal",
+        caption:
+          "Execution terminal with historical candlestick charting, live market feed, and fast digital payment options.",
+        alt: "Chundrigar Capital trading terminal with candlestick chart",
+      },
+      {
+        url: "/projects/chundrigar-kyc.png",
+        darkUrl: "/projects/chundrigar-kyc-dark.png",
+        label: "Identity Check",
+        caption:
+          "Fast online investor identity verification and compliance onboarding workflow.",
+        alt: "Chundrigar Capital investor identity verification step",
+      },
+      {
+        url: "/projects/chundrigar-heritage-light.png",
+        darkUrl: "/projects/chundrigar-heritage-dark.png",
+        label: "Footer",
+        caption:
+          "Editorial footer pairing Base Sepolia network metadata and Karachi coordinates with an architectural illustration of I.I. Chundrigar Road.",
+        alt: "Chundrigar Capital footer and architectural I.I. Chundrigar Road illustration",
+      },
+    ],
+    link: "https://chundrigar-capital.vercel.app/",
+    isExternalLink: true,
+    githubUrl: "https://github.com/m-faran/chundrigar-capital",
+    summary:
+      "A modern web trading platform for Pakistan Stock Exchange (KSE-100) shares, featuring live market data, interactive price charts, and fast digital order settlement in a clean financial dashboard.",
+    techStack: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+    ],
+  },
+{
+    id: "stormpkr",
+    specId: "SPEC-03",
     title: "StormPKR Mobile Wallet",
     category: "mobile",
     categoryLabel: "Mobile",
@@ -123,104 +251,6 @@ export const PROJECTS: Project[] = [
       "React Native",
       "Expo",
       "TypeScript",
-    ],
-  },
-{
-    id: "chundrigar-capital",
-    specId: "SPEC-02",
-    title: "Chundrigar Capital",
-    category: "web",
-    categoryLabel: "Web",
-    status: "live",
-    gallery: [
-      {
-        url: "/projects/chundrigar-capital.png",
-        label: "Overview",
-        caption:
-          "Hero gateway enabling direct KSE-100 equity access from Web3 wallets after a single CNIC verification.",
-        alt: "Chundrigar Capital hero section displaying Pakistan Stock Exchange crypto-wallet trading portal",
-      },
-      {
-        url: "/projects/chundrigar-markets.png",
-        label: "KSE-100 Markets",
-        caption:
-          "Full KSE-100 scrip directory with sector filtering, index weights, market capitalization, and live price telemetry.",
-        alt: "Chundrigar Capital KSE-100 index scrip working list and sector filters",
-      },
-      {
-        url: "/projects/chundrigar-trade.png",
-        label: "Trading Terminal",
-        caption:
-          "Execution terminal with historical candlestick charting, live market feed, and fast digital payment options.",
-        alt: "Chundrigar Capital trading terminal with candlestick chart",
-      },
-      {
-        url: "/projects/chundrigar-kyc.png",
-        label: "Identity Check",
-        caption:
-          "Fast online investor identity verification and compliance onboarding workflow.",
-        alt: "Chundrigar Capital investor identity verification step",
-      },
-      {
-        url: "/projects/chundrigar-heritage.png",
-        label: "Footer",
-        caption:
-          "Editorial footer pairing Base Sepolia network metadata and Karachi coordinates with an architectural illustration of I.I. Chundrigar Road.",
-        alt: "Chundrigar Capital footer and architectural I.I. Chundrigar Road illustration",
-      },
-    ],
-    link: "https://chundrigar-capital.vercel.app/",
-    isExternalLink: true,
-    githubUrl: "https://github.com/m-faran/chundrigar-capital",
-    summary:
-      "A modern web trading platform for Pakistan Stock Exchange (KSE-100) shares, featuring live market data, interactive price charts, and fast digital order settlement in a clean financial dashboard.",
-    techStack: [
-      "React",
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS",
-    ],
-  },
-{
-    id: "roaring-bulls",
-    specId: "SPEC-03",
-    title: "Roaring Bulls",
-    category: "web",
-    categoryLabel: "Web",
-    status: "live",
-    gallery: [
-      {
-        url: "/projects/roaring-bulls.png",
-        label: "Overview",
-        caption:
-          "Interactive dashboard for curating and investing in popular global stock baskets.",
-        alt: "Roaring Bulls stock basket trading platform screenshot",
-      },
-      {
-        url: "/projects/roaring-bulls-swipe.png",
-        label: "Swipe Deck",
-        caption:
-          "Fixed-budget asset swipe allocation deck showing stock cards, risk tiers, and a live basket cart.",
-        alt: "Roaring Bulls swipe-based equity curation deck and basket calculator",
-      },
-      {
-        url: "/projects/roaring-bulls-tape.png",
-        label: "Search The Tape",
-        caption:
-          "Searchable directory of 135+ top equities (TSLA, NVDA, GOOGL) with real-time price quotes and 24h metrics.",
-        alt: "Roaring Bulls live stock tape with real-time market pricing",
-      },
-    ],
-    link: "https://roaring-bulls.vercel.app/",
-    isExternalLink: true,
-    githubUrl: "https://github.com/m-faran/roaring-bulls",
-    summary:
-      "A fast and intuitive web trading application that lets users discover and buy popular stock baskets (like Apple, Tesla, and Nvidia) using a simple swipe-based interface and 1-click checkout.",
-    techStack: [
-      "React",
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS",
     ],
   },
 {
