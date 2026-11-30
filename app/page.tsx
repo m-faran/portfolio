@@ -189,6 +189,7 @@ function StageNavArrows({
     <>
       <button
         type="button"
+        data-stage-arrow="true"
         onClick={onPrev}
         aria-label={`Previous screen for ${projectTitle}`}
         className={`absolute ${leftEdge} top-1/2 -translate-y-1/2 z-20 h-11 w-11 lg:h-9 lg:w-9 flex items-center justify-center rounded-full bg-background/90 hover:bg-lift border border-card-border hover:border-card-hover text-foreground shadow-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground`}
@@ -199,6 +200,7 @@ function StageNavArrows({
       </button>
       <button
         type="button"
+        data-stage-arrow="true"
         onClick={onNext}
         aria-label={`Next screen for ${projectTitle}`}
         className={`absolute ${rightEdge} top-1/2 -translate-y-1/2 z-20 h-11 w-11 lg:h-9 lg:w-9 flex items-center justify-center rounded-full bg-background/90 hover:bg-lift border border-card-border hover:border-card-hover text-foreground shadow-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground`}
@@ -241,6 +243,35 @@ function ProjectMediaStage({
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
     onSelectIndex((safeIndex + 1) % total);
+  };
+
+  // Horizontal swipe gesture across the active screenshot stage on touch screens
+  const stageTouchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const stageSwipedRef = useRef(false);
+  const handleStageTouchStart = (e: React.TouchEvent) => {
+    stageSwipedRef.current = false;
+    if (total <= 1 || e.touches.length !== 1) {
+      stageTouchStartRef.current = null;
+      return;
+    }
+    stageTouchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+  const handleStageTouchEnd = (e: React.TouchEvent) => {
+    const start = stageTouchStartRef.current;
+    stageTouchStartRef.current = null;
+    if (!start || total <= 1 || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      stageSwipedRef.current = true;
+      onSelectIndex(dx < 0 ? (safeIndex + 1) % total : (safeIndex - 1 + total) % total);
+      window.setTimeout(() => {
+        stageSwipedRef.current = false;
+      }, 350);
+    }
   };
 
   // Compute adjacent indices for the 3-up Mobile Triptych stage
@@ -303,7 +334,13 @@ function ProjectMediaStage({
           <button
             type="button"
             data-audit-id="fullscreen-trigger"
-            onClick={() => onOpenLightbox(safeIndex)}
+            onClick={() => {
+              if (stageSwipedRef.current) {
+                stageSwipedRef.current = false;
+                return;
+              }
+              onOpenLightbox(safeIndex);
+            }}
             aria-label="Inspect full-resolution screenshot"
             className="inline-flex min-h-[44px] lg:min-h-0 items-center gap-1.5 border border-card-border bg-card-bg hover:border-card-hover hover:bg-lift px-2.5 py-2 lg:py-1 font-mono text-xs font-medium text-foreground rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             title="Inspect full-resolution screenshot"
@@ -319,7 +356,11 @@ function ProjectMediaStage({
           - Mobile Specs: Multi-Screen (3-Up Mobile Triptych)
           - Web Specs: High-Res Viewport + Visual Thumbnail Filmstrip */}
       {isMobile ? (
-        <div className="relative bg-gradient-to-b from-lift/40 via-background to-background px-3 py-6 sm:px-6 sm:py-8">
+        <div
+          onTouchStart={handleStageTouchStart}
+          onTouchEnd={handleStageTouchEnd}
+          className="relative bg-gradient-to-b from-lift/40 via-background to-background px-3 py-6 sm:px-6 sm:py-8 touch-pan-y"
+        >
           <div className="grid grid-cols-3 gap-2.5 sm:gap-5 items-center max-w-2xl mx-auto">
             {triptychIndices.map((screenIdx, slotPosition) => {
               const item = gallery[screenIdx];
@@ -328,10 +369,19 @@ function ProjectMediaStage({
                 <button
                   key={`${project.id}-triptych-${slotPosition}-${screenIdx}`}
                   type="button"
+                  data-triptych-card="true"
                   data-audit-id={!isCenter && slotPosition === 0 ? "triptych-side-btn" : undefined}
-                  onClick={() =>
-                    isCenter ? onOpenLightbox(screenIdx) : onSelectIndex(screenIdx)
-                  }
+                  onClick={() => {
+                    if (stageSwipedRef.current) {
+                      stageSwipedRef.current = false;
+                      return;
+                    }
+                    if (isCenter) {
+                      onOpenLightbox(screenIdx);
+                    } else {
+                      onSelectIndex(screenIdx);
+                    }
+                  }}
                   aria-label={
                     isCenter
                       ? `Inspect ${item.label} in fullscreen`
@@ -384,11 +434,21 @@ function ProjectMediaStage({
           )}
         </div>
       ) : (
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-background group/web">
+        <div
+          onTouchStart={handleStageTouchStart}
+          onTouchEnd={handleStageTouchEnd}
+          className="relative aspect-[16/10] w-full overflow-hidden bg-background group/web touch-pan-y"
+        >
           <button
             type="button"
             data-audit-id="fullscreen-trigger"
-            onClick={() => onOpenLightbox(safeIndex)}
+            onClick={() => {
+              if (stageSwipedRef.current) {
+                stageSwipedRef.current = false;
+                return;
+              }
+              onOpenLightbox(safeIndex);
+            }}
             aria-label={`Inspect ${current.label} screenshot in fullscreen`}
             className="block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground"
           >
@@ -599,6 +659,9 @@ export default function HomePage() {
   // Fullscreen Lightbox State & Focus Management
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const lightboxRef = useRef<HTMLDivElement>(null);
+  const lightboxStripRef = useRef<HTMLDivElement>(null);
+  const lightboxPrevProjectIdRef = useRef("");
+  const lightboxTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const closeLightboxBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const workbenchInspectionRef = useRef<HTMLDivElement>(null);
@@ -846,6 +909,44 @@ export default function HomePage() {
       previousFocusRef.current?.focus();
     });
   };
+
+  const stepLightbox = (direction: -1 | 1) => {
+    setLightbox((prev) => {
+      if (!prev) return null;
+      const total = prev.project.gallery.length;
+      const nextIdx = (prev.index + direction + total) % total;
+      setCardImageIndexes((ci) => ({ ...ci, [prev.project.id]: nextIdx }));
+      return { ...prev, index: nextIdx };
+    });
+  };
+
+  useEffect(() => {
+    if (!lightbox) {
+      lightboxPrevProjectIdRef.current = "";
+      return;
+    }
+    const container = lightboxStripRef.current;
+    if (!container) return;
+    const activeBtn = container.querySelector<HTMLElement>('[data-active="true"]');
+    if (!activeBtn) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const targetScrollLeft =
+      btnRect.left -
+      containerRect.left +
+      container.scrollLeft -
+      container.clientWidth / 2 +
+      btnRect.width / 2;
+
+    const isNewProject = lightboxPrevProjectIdRef.current !== lightbox.project.id;
+    lightboxPrevProjectIdRef.current = lightbox.project.id;
+
+    container.scrollTo({
+      left: Math.max(0, targetScrollLeft),
+      behavior: isNewProject ? "auto" : "smooth",
+    });
+  }, [lightbox?.index, lightbox?.project.id]);
 
   // Focus trap, initial focus & keyboard navigation for Fullscreen Lightbox
   useEffect(() => {
@@ -1114,7 +1215,7 @@ export default function HomePage() {
         <section
           data-audit-id="hero-stage"
           aria-labelledby="hero-title"
-          className="min-h-[calc(100vh-4rem)] flex flex-col justify-center pt-8 pb-16 sm:pt-12 sm:pb-24 border-b border-card-border"
+          className="min-h-[min(calc(100dvh-4rem),56rem)] flex flex-col justify-center pt-8 pb-16 sm:pt-12 sm:pb-24 border-b border-card-border"
         >
           <div className="space-y-8 max-w-4xl">
             <h1
@@ -1594,7 +1695,7 @@ export default function HomePage() {
                       className="mt-8 border border-card-border bg-card-bg rounded-md overflow-hidden scroll-mt-24 shadow-[var(--shadow-stage)]"
                     >
                       {/* Drawer Top Bar with Navigation + Prominent Close */}
-                      <div className="border-b border-card-border bg-lift/50 px-5 py-4 sm:px-6 sm:py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="border-b border-card-border bg-lift/50 px-4 py-3.5 sm:px-6 sm:py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-text-muted tabular-nums">
                             <span>
@@ -1670,7 +1771,7 @@ export default function HomePage() {
                       </div>
 
                       {/* Drawer Body */}
-                      <div className="p-5 sm:p-6 space-y-6">
+                      <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <span className="font-mono text-xs text-text-muted tabular-nums">
                             {workbenchProject.specId} ({workbenchIndex + 1} of{" "}
@@ -1832,7 +1933,7 @@ export default function HomePage() {
                           }
                         }}
                         placeholder="e.g. Alex Miller"
-                        className="w-full border border-[var(--input-border)] bg-background px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
+                        className="w-full border border-[var(--input-border)] bg-background px-4 py-3 text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
                       />
                     </div>
 
@@ -1860,7 +1961,7 @@ export default function HomePage() {
                           }
                         }}
                         placeholder="name@company.com"
-                        className="w-full border border-[var(--input-border)] bg-background px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
+                        className="w-full border border-[var(--input-border)] bg-background px-4 py-3 text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
                       />
                     </div>
                   </div>
@@ -1878,7 +1979,7 @@ export default function HomePage() {
                         name={formState.category === "Other" ? undefined : "category"}
                         value={formState.category}
                         onChange={(e) => setFormState({ ...formState, category: e.target.value })}
-                        className="w-full border border-[var(--input-border)] bg-background px-3.5 py-3 text-sm sm:text-base text-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors cursor-pointer"
+                        className="w-full border border-[var(--input-border)] bg-background px-3.5 py-3 text-base text-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors cursor-pointer"
                       >
                         <option value="Web app development">Web app development</option>
                         <option value="Mobile app development">Mobile app development</option>
@@ -1905,7 +2006,7 @@ export default function HomePage() {
                           }}
                           placeholder="Specify project scope (e.g. AI platform, API)..."
                           aria-label="Custom project scope"
-                          className="mt-2 w-full border border-[var(--input-border)] bg-background px-4 py-2.5 text-sm sm:text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
+                          className="mt-2 w-full border border-[var(--input-border)] bg-background px-4 py-2.5 text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
                         />
                       )}
                     </div>
@@ -1922,7 +2023,7 @@ export default function HomePage() {
                         name={formState.budget === "Custom" ? undefined : "budget"}
                         value={formState.budget}
                         onChange={(e) => setFormState({ ...formState, budget: e.target.value })}
-                        className="w-full border border-[var(--input-border)] bg-background px-3.5 py-3 text-sm sm:text-base text-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors cursor-pointer"
+                        className="w-full border border-[var(--input-border)] bg-background px-3.5 py-3 text-base text-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors cursor-pointer"
                       >
                         <option value="Still deciding">Still deciding</option>
                         <option value="$1,000 - $2,500">$1,000 - $2,500</option>
@@ -1952,7 +2053,7 @@ export default function HomePage() {
                           }}
                           placeholder="e.g. $3,500 or $15k - $25k"
                           aria-label="Custom budget amount"
-                          className="mt-2 w-full border border-[var(--input-border)] bg-background px-4 py-2.5 text-sm sm:text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
+                          className="mt-2 w-full border border-[var(--input-border)] bg-background px-4 py-2.5 text-base text-foreground placeholder:text-text-subtle focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
                         />
                       )}
                     </div>
@@ -1982,7 +2083,7 @@ export default function HomePage() {
                         }
                       }}
                       placeholder="Briefly describe what you're looking to build..."
-                      className="w-full border border-[var(--input-border)] bg-background px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-text-subtle leading-relaxed focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
+                      className="w-full border border-[var(--input-border)] bg-background px-4 py-3 text-base text-foreground placeholder:text-text-subtle leading-relaxed focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded transition-colors"
                     />
                   </div>
 
@@ -2012,7 +2113,7 @@ export default function HomePage() {
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-card-border bg-background py-8 sm:py-10 text-xs sm:text-sm text-text-muted">
+      <footer className="border-t border-card-border bg-background pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pt-10 sm:pb-[max(2.5rem,env(safe-area-inset-bottom))] text-xs sm:text-sm text-text-muted">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
           <p className="text-sm text-text-muted">&copy; 2026 Muhammad Faran</p>
 
@@ -2053,126 +2154,219 @@ export default function HomePage() {
           aria-modal="true"
           aria-label={`${lightbox.project.title} screenshot inspector`}
           onClick={closeLightbox}
-          className="fixed inset-0 z-50 bg-background/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6"
+          className="fixed inset-0 h-dvh z-50 bg-background/95 backdrop-blur-md flex flex-col overscroll-contain pt-[max(0.625rem,env(safe-area-inset-top))] pb-[max(0.625rem,env(safe-area-inset-bottom))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:p-6"
         >
-          {/* Lightbox Top Bar */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="mx-auto w-full max-w-6xl flex items-center justify-between gap-4 border border-card-border bg-card-bg px-4 py-3 rounded"
+            className="mx-auto my-auto flex h-full max-h-[64rem] w-full max-w-6xl flex-col gap-2 sm:gap-3 min-h-0"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="font-mono text-xs font-bold text-text-muted border border-card-border bg-lift px-2 py-0.5 rounded shrink-0 tabular-nums">
-                {lightbox.project.specId}
-              </span>
-              <div className="min-w-0">
+            {/* Lightbox Top Bar */}
+            <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 border border-card-border bg-card-bg px-3 py-2 sm:px-4 sm:py-3 rounded">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                <span className="font-mono text-[11px] sm:text-xs font-bold text-text-muted border border-card-border bg-lift px-1.5 sm:px-2 py-0.5 rounded shrink-0 tabular-nums">
+                  {lightbox.project.specId}
+                </span>
                 <div className="text-sm sm:text-base font-bold text-foreground truncate">
-                  {lightbox.project.title} —{" "}
-                  <span className="text-text-muted font-normal">
-                    {lightbox.project.gallery[lightbox.index].label}
+                  {lightbox.project.title}
+                  <span className="hidden sm:inline text-text-muted font-normal">
+                    {" "}
+                    — {lightbox.project.gallery[lightbox.index].label}
                   </span>
                 </div>
               </div>
+
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                {hasDualThemeGallery(lightbox.project) && (() => {
+                  const lbTheme = getProjectPreviewTheme(lightbox.project);
+                  const nextLbTheme = lbTheme === "dark" ? "light" : "dark";
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => toggleProjectPreviewTheme(lightbox.project)}
+                      aria-pressed={lbTheme === "dark"}
+                      aria-label={`Switch ${lightbox.project.title} screenshots to ${nextLbTheme} mode`}
+                      title={`Viewing ${lbTheme} screenshots — switch to ${nextLbTheme}`}
+                      className="inline-flex min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 items-center justify-center gap-1.5 border border-card-border bg-background hover:border-card-hover hover:bg-lift px-2.5 py-2 lg:py-1.5 rounded font-mono text-xs font-medium text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                    >
+                      {lbTheme === "dark" ? (
+                        <svg
+                          className="h-3.5 w-3.5 text-foreground"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                          />
+                        </svg>
+                      ) : (
+                        <svg
+                          className="h-3.5 w-3.5 text-foreground"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="4" strokeWidth="2" />
+                          <path
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                          />
+                        </svg>
+                      )}
+                      <span className="hidden sm:inline">
+                        {lbTheme === "dark" ? "Dark" : "Light"}
+                      </span>
+                    </button>
+                  );
+                })()}
+
+                <span className="font-mono text-xs text-text-muted tabular-nums whitespace-nowrap">
+                  {lightbox.index + 1}/{lightbox.project.gallery.length}
+                </span>
+
+                <button
+                  ref={closeLightboxBtnRef}
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label="Close screenshot inspector"
+                  className="inline-flex min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 items-center justify-center gap-1.5 border border-card-border bg-lift hover:border-card-hover px-2.5 sm:px-3 py-2 lg:py-1.5 rounded font-mono text-xs font-bold text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                >
+                  <span className="hidden sm:inline">Close</span>
+                  <span className="hidden md:inline">(Esc)</span>
+                  <span aria-hidden="true">✕</span>
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="font-mono text-xs text-text-muted tabular-nums">
-                {lightbox.index + 1} / {lightbox.project.gallery.length}
-              </span>
-              <button
-                ref={closeLightboxBtnRef}
-                type="button"
-                onClick={closeLightbox}
-                className="min-h-[44px] lg:min-h-0 border border-card-border bg-lift hover:border-card-hover px-3 py-2 lg:py-1.5 rounded font-mono text-xs font-bold text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-              >
-                Close (Esc) ✕
-              </button>
-            </div>
-          </div>
+            {/* Lightbox Center Image Viewport */}
+            <div
+              onTouchStart={(e) => {
+                if (lightbox.project.gallery.length <= 1 || e.touches.length !== 1) {
+                  lightboxTouchStartRef.current = null;
+                  return;
+                }
+                lightboxTouchStartRef.current = {
+                  x: e.touches[0].clientX,
+                  y: e.touches[0].clientY,
+                };
+              }}
+              onTouchEnd={(e) => {
+                const start = lightboxTouchStartRef.current;
+                lightboxTouchStartRef.current = null;
+                if (
+                  !start ||
+                  lightbox.project.gallery.length <= 1 ||
+                  e.changedTouches.length === 0
+                ) {
+                  return;
+                }
+                const dx = e.changedTouches[0].clientX - start.x;
+                const dy = e.changedTouches[0].clientY - start.y;
+                if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                  stepLightbox(dx < 0 ? 1 : -1);
+                }
+              }}
+              className="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden touch-pan-y"
+            >
+              <Image
+                src={resolveGalleryImageUrl(
+                  lightbox.project.gallery[lightbox.index],
+                  getProjectPreviewTheme(lightbox.project)
+                )}
+                alt={lightbox.project.gallery[lightbox.index].alt}
+                width={1600}
+                height={1000}
+                sizes="95vw"
+                className="max-h-full max-w-full h-auto w-auto object-contain rounded border border-card-border shadow-[var(--shadow-lightbox)] select-none"
+              />
 
-          {/* Lightbox Center Image Viewport */}
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex-1 my-3 flex items-center justify-center overflow-hidden"
-          >
-            <Image
-              src={resolveGalleryImageUrl(
-                lightbox.project.gallery[lightbox.index],
-                getProjectPreviewTheme(lightbox.project)
+              {lightbox.project.gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    data-lightbox-arrow="true"
+                    onClick={() => stepLightbox(-1)}
+                    aria-label="Previous image"
+                    className="hidden sm:flex absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full border border-card-border bg-card-bg/90 hover:border-card-hover text-foreground shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    data-lightbox-arrow="true"
+                    onClick={() => stepLightbox(1)}
+                    aria-label="Next image"
+                    className="hidden sm:flex absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full border border-card-border bg-card-bg/90 hover:border-card-hover text-foreground shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                  >
+                    →
+                  </button>
+                </>
               )}
-              alt={lightbox.project.gallery[lightbox.index].alt}
-              width={1600}
-              height={1000}
-              sizes="95vw"
-              className="max-h-[68vh] w-auto max-w-full object-contain rounded border border-card-border shadow-[var(--shadow-lightbox)]"
-            />
+            </div>
 
-            {lightbox.project.gallery.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const prevIdx =
-                      (lightbox.index - 1 + lightbox.project.gallery.length) %
-                      lightbox.project.gallery.length;
-                    setCardImageIndexes((ci) => ({ ...ci, [lightbox.project.id]: prevIdx }));
-                    setLightbox({
-                      ...lightbox,
-                      index: prevIdx,
-                    });
-                  }}
-                  aria-label="Previous image"
-                  className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center rounded-full border border-card-border bg-card-bg/90 hover:border-card-hover text-foreground shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextIdx = (lightbox.index + 1) % lightbox.project.gallery.length;
-                    setCardImageIndexes((ci) => ({ ...ci, [lightbox.project.id]: nextIdx }));
-                    setLightbox({
-                      ...lightbox,
-                      index: nextIdx,
-                    });
-                  }}
-                  aria-label="Next image"
-                  className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center rounded-full border border-card-border bg-card-bg/90 hover:border-card-hover text-foreground shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-                >
-                  →
-                </button>
-              </>
-            )}
-          </div>
+            {/* Lightbox Bottom Caption & Single-Row Scrollable Strip */}
+            <div className="shrink-0 border border-card-border bg-card-bg p-2.5 sm:p-4 rounded space-y-2 sm:space-y-3">
+              <p className="text-xs sm:text-sm text-foreground text-center line-clamp-2 sm:line-clamp-none [@media(max-height:480px)]:hidden">
+                <strong className="font-mono text-text-muted mr-2">
+                  [{lightbox.project.gallery[lightbox.index].label}]
+                </strong>
+                {lightbox.project.gallery[lightbox.index].caption}
+              </p>
+              <div className="flex items-center gap-1.5">
+                {lightbox.project.gallery.length > 1 && (
+                  <button
+                    type="button"
+                    data-lightbox-arrow="true"
+                    onClick={() => stepLightbox(-1)}
+                    aria-label="Previous screen"
+                    className="sm:hidden h-11 w-11 shrink-0 inline-flex items-center justify-center rounded border border-card-border bg-lift text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                  >
+                    ←
+                  </button>
+                )}
 
-          {/* Lightbox Bottom Caption & Thumbnail Strip */}
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="mx-auto w-full max-w-6xl border border-card-border bg-card-bg p-3.5 sm:p-4 rounded space-y-3"
-          >
-            <p className="text-xs sm:text-sm text-foreground text-center">
-              <strong className="font-mono text-text-muted mr-2">
-                [{lightbox.project.gallery[lightbox.index].label}]
-              </strong>
-              {lightbox.project.gallery[lightbox.index].caption}
-            </p>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap">
-              {lightbox.project.gallery.map((g, i) => (
-                <button
-                  key={g.url}
-                  type="button"
-                  onClick={() => {
-                    setCardImageIndexes((ci) => ({ ...ci, [lightbox.project.id]: i }));
-                    setLightbox({ ...lightbox, index: i });
-                  }}
-                  className={`min-h-[44px] lg:min-h-0 px-3 py-2 lg:px-2.5 lg:py-1 rounded font-mono text-xs cursor-pointer transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground ${
-                    i === lightbox.index
-                      ? "bg-foreground text-background font-bold"
-                      : "bg-lift border border-card-border text-text-muted hover:text-foreground"
-                  }`}
+                <div
+                  ref={lightboxStripRef}
+                  className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto flex-nowrap touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:justify-center [@media(max-height:540px)]:flex-nowrap [@media(max-height:540px)]:justify-start"
                 >
-                  {i + 1}. {g.label}
-                </button>
-              ))}
+                  {lightbox.project.gallery.map((g, i) => (
+                    <button
+                      key={g.url}
+                      data-active={i === lightbox.index ? "true" : undefined}
+                      type="button"
+                      onClick={() => {
+                        setCardImageIndexes((ci) => ({ ...ci, [lightbox.project.id]: i }));
+                        setLightbox({ ...lightbox, index: i });
+                      }}
+                      className={`shrink-0 whitespace-nowrap min-h-[44px] lg:min-h-0 px-3 py-2 lg:px-2.5 lg:py-1 rounded font-mono text-xs cursor-pointer transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground ${
+                        i === lightbox.index
+                          ? "bg-foreground text-background font-bold"
+                          : "bg-lift border border-card-border text-text-muted hover:text-foreground"
+                      }`}
+                    >
+                      {i + 1}. {g.label}
+                    </button>
+                  ))}
+                </div>
+
+                {lightbox.project.gallery.length > 1 && (
+                  <button
+                    type="button"
+                    data-lightbox-arrow="true"
+                    onClick={() => stepLightbox(1)}
+                    aria-label="Next screen"
+                    className="sm:hidden h-11 w-11 shrink-0 inline-flex items-center justify-center rounded border border-card-border bg-lift text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                  >
+                    →
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

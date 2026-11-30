@@ -93,6 +93,7 @@ body {
   caret-color: var(--foreground);
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -140,5 +141,25 @@ body {
   .transition-all {
     transition-property: opacity, background-color, border-color, color, box-shadow !important;
     transform: none !important;
+  }
+}
+
+/* Preserve 44px touch targets on coarse pointers (even in Desktop Site mode on phones/tablets) */
+@media (pointer: coarse) {
+  header a,
+  header button,
+  footer a,
+  #projects [role="tablist"] button,
+  #projects [role="group"] button,
+  #project-inspection-drawer a,
+  #project-inspection-drawer button:not([data-triptych-card]),
+  [role="dialog"] button {
+    min-height: 44px;
+  }
+
+  header button,
+  [data-stage-arrow],
+  [data-lightbox-arrow] {
+    min-width: 44px;
   }
 }
